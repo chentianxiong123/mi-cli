@@ -1,84 +1,36 @@
-# HomeSense HAMI CLI Source
+# mi-cli
 
-Home Assistant and XiaoAi automation source project for HomeSense.
+小米智能家居设备控制 CLI，专为 AI Agent 设计。
 
-This project mirrors the structure of a standalone CLI source repository:
+## 安装
 
-- `main.py`: unified CLI entry
-- `hami_cli/cli.py`: JSON CLI wrapper
-- `config.json`: websocket URL, token, and entity mapping table
-- `build.py`: build script placeholder for generating a Windows executable
-- `SKILL.md`: source-side workflow notes
-
-## Quick Start
-
-```powershell
-cd D:\files\HomeSense\homesense-hami-cli-source
-python main.py run "{\"action\":\"xiaoai_speak\",\"text\":\"你好\"}"
+```bash
+pip install mi_cli-*-py3-none-any.whl
 ```
 
-## Config Import
+## 核心能力
 
-Fill [config.json](/D:/files/HomeSense/homesense-hami-cli-source/config.json) with:
+- **扫码登录**米家账号
+- **AI 友好的设备发现**，一句话获取设备列表和能力
+- **用自然语言 capability 名称控制设备**（不需要懂 MIoT 协议）
+- **小爱音箱语音控制**
+- **红外设备控制**
 
-- `home_assistant.url`
-- `home_assistant.token`
-- `devices.*.entity_id`
-- `device_aliases`
+## 快速开始
 
-That lets you manually paste websocket address, token, and entity IDs from Home Assistant Developer Tools without editing code.
-
-## How To Find The Values
-
-### 1. Find `home_assistant.url`
-
-If your Home Assistant web address is:
-
-```text
-http://192.168.31.204:8123
+```bash
+mi-cli run '{"action":"login_qr"}'
+mi-cli run '{"action":"discover","summary_only":true}'
+mi-cli run '{"action":"device_action","did":"设备ID","capability":"turn_on"}'
+mi-cli run '{"action":"speaker_execute","text":"播放音乐","did":"音箱ID"}'
 ```
 
-then the websocket URL is usually:
+## 设计目标
 
-```text
-ws://192.168.31.204:8123/api/websocket
-```
+- 输出结构化，AI 可直接解析
+- capability 抽象层：AI 说"开灯"，CLI 自动解析为 siid/aiid
+- 错误码语义明确，AI 可据此决策下一步
 
-If you use HTTPS, then use `wss://.../api/websocket`.
+## License
 
-### 2. Find `home_assistant.token`
-
-In Home Assistant:
-
-1. Open your profile page
-2. Scroll to `Long-Lived Access Tokens`
-3. Create a new token
-4. Paste it into `config.json`
-
-### 3. Find entity IDs
-
-In Home Assistant:
-
-1. Open `Developer Tools`
-2. Open `States`
-3. Search the device you want
-4. Copy the entity ID
-
-Examples:
-
-- `select.remote_ir_2038224602945437696`
-- `select.remote_ir_2038476279661080578`
-- `select.remote_ir_2038581922699296768`
-- `text.xiaomi_lx5a_5dfb_execute_text_directive`
-- `text.xiaomi_lx5a_5dfb_play_text`
-
-Suggested mapping:
-
-- TV remote entities go into `devices.tvs_toshiba`, `devices.stb`, `devices.tv_letv`
-- XiaoAi text entities go into `devices.xiaoai_execute_text_directive` and `devices.xiaoai_play_text`
-
-## Project Goal
-
-This source repo wraps the existing implementation in `D:\files\HomeSense\agent\src\tools\hami\hami.py`
-and presents it as an independent project that can later produce a release package such as
-`homesense-hami-cli-skill-windows-amd64`.
+MIT
